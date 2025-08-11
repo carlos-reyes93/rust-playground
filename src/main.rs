@@ -1,56 +1,25 @@
 use std::io;
-
-#[derive(Debug)]
-enum TempKind {
-    C(f32),
-    F(f32),
-}
-
-#[derive(Debug)]
-struct Temperature {
-    temp: TempKind,
-}
-
-impl Temperature {
-    fn new(temperature: &String) -> Self {
-        let temp = temperature.trim().to_uppercase();
-        let last = temp.chars().last();
-        let len = temp.len();
-
-        match last {
-            Some(char) => {
-                let temp: f32 = temp[..len - 1].parse().expect("Invalid float");
-                if char == 'C' {
-                    Self {
-                        temp: TempKind::C(temp),
-                    }
-                } else if char == 'F' {
-                    Self {
-                        temp: TempKind::F(temp),
-                    }
-                } else {
-                    panic!("Invalid temperature symbol!")
-                }
-            }
-            None => panic!("Invalid temperature symbol!"),
-        }
-    }
-}
-
 fn main() {
-    let mut temp = String::new();
+    println!("Find n-th fibonacci number");
 
-    println!("Print your temperature using C/F. Ex. 120F");
-    io::stdin()
-        .read_line(&mut temp)
-        .expect("Error reading line");
+    println!("N: ");
 
-    let temp = temp.trim().to_uppercase();
+    let mut n = String::new();
+    io::stdin().read_line(&mut n).expect("Failed to read line");
 
-    let tkind = Temperature::new(&temp);
+    let n: i32 = n.trim().parse().expect("Need to input an integer for N");
 
-    match tkind.temp {
-        TempKind::C(val) => println!("Result: {:.2}F", (val * 1.8) + 32.0),
-        TempKind::F(val) => println!("Result: {:.2}C", (val - 32.0) / 1.8),
+    // Generating fibonacci numbers
+    // Fib(n) = Fib(n-1) + Fib(n-2)
+    let mut res: Vec<i32> = vec![0, 1];
+    for i in 2..=n {
+        let left = res[(i - 1) as usize];
+        let right = res[(i - 2) as usize];
+        res.push(left + right);
+    }
+
+    match res.get(n as usize) {
+        Some(num) => println!("The {n}-th Fibonacci number is {num}"),
+        None => panic!("Invalid index"),
     }
 }
