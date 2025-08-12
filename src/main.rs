@@ -1,56 +1,43 @@
-use std::io;
+fn sol(nums: Vec<i32>) -> i32 {
+    // Return len of biggest incremental sorted subsequence inside an array (vector) of integers
+    // we will check if curr < next and add one to curr
+    // if this fails we will set curr to 0
+    // curr > max_len we replace it
+    // This is called a sliding window
+    let mut max_len = 0;
+    let mut curr = 0;
 
-#[derive(Debug)]
-enum TempKind {
-    C(f32),
-    F(f32),
-}
-
-#[derive(Debug)]
-struct Temperature {
-    temp: TempKind,
-}
-
-impl Temperature {
-    fn new(temperature: &String) -> Self {
-        let temp = temperature.trim().to_uppercase();
-        let last = temp.chars().last();
-        let len = temp.len();
-
-        match last {
-            Some(char) => {
-                let temp: f32 = temp[..len - 1].parse().expect("Invalid float");
-                if char == 'C' {
-                    Self {
-                        temp: TempKind::C(temp),
-                    }
-                } else if char == 'F' {
-                    Self {
-                        temp: TempKind::F(temp),
-                    }
-                } else {
-                    panic!("Invalid temperature symbol!")
-                }
-            }
-            None => panic!("Invalid temperature symbol!"),
+    for i in 0..nums.len() {
+        let next = nums.get(i + 1).unwrap_or_else(|| &nums[i]);
+        if nums[i] < *next {
+            curr += 1;
+        } else {
+            curr = 0
+        }
+        if curr > max_len {
+            max_len = curr;
         }
     }
+
+    max_len + 1
 }
 
 fn main() {
-    let mut temp = String::new();
+    let set_1 = vec![2, 2, 2, 2, 2];
 
-    println!("Print your temperature using C/F. Ex. 120F");
-    io::stdin()
-        .read_line(&mut temp)
-        .expect("Error reading line");
+    let set_2 = vec![1, 3, 5, 7];
 
-    let temp = temp.trim().to_uppercase();
+    let set_3 = vec![1, 3, 5, 4, 7];
 
-    let tkind = Temperature::new(&temp);
+    let set_4 = vec![1, 3, 5, 4, 2, 3, 4, 5];
 
-    match tkind.temp {
-        TempKind::C(val) => println!("Result: {:.2}F", (val * 1.8) + 32.0),
-        TempKind::F(val) => println!("Result: {:.2}C", (val - 32.0) / 1.8),
-    }
+    let a = sol(set_1.clone());
+    let b = sol(set_2.clone());
+    let c = sol(set_3.clone());
+    let d = sol(set_4.clone());
+
+    assert!(a == 1, "Counter A is {a}, {:?}", set_1);
+    assert!(b == 4, "Counter B is {b}, {:?}", set_2);
+    assert!(c == 3, "Counter C is {c}, {:?}", set_3);
+    assert!(d == 4, "Counter D is {d}, {:?}", set_4);
 }
